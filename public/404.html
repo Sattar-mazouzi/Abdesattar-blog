@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'sha256-vzH2XzFCs2a9SNKH0a20aQLyIBhnwGZOvtASmDBcnFI=' 'self'; object-src 'none'; base-uri 'self';"
+    />
+    <title>Redirecting — Abdesattar Mazouzi</title>
+    <script>
+      (function () {
+        var l = window.location;
+        var cleanPath = (l.pathname || '/').replace(/[\u0000-\u0020\u007F]/g, '').replace(/\/+/g, '/');
+        var segments = cleanPath.split('/').filter(Boolean);
+        var basePath = segments.length > 1 ? '/' + segments[0] : '';
+        var route = cleanPath.slice(basePath.length) || '/';
+        if (route.charAt(0) !== '/') route = '/' + route;
+        var safeSearch = (l.search || '').replace(/[\u0000-\u0020\u007F]/g, '');
+        var target = l.origin + basePath + '/#' + route + safeSearch;
+        if (target.indexOf(l.origin + '/') === 0) {
+          l.replace(target);
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
