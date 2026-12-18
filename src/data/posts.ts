@@ -1,35 +1,6 @@
 import { Post, PostKind } from '../types/content';
-import { EDITORIAL_ASSETS } from './assets';
 import { buildPostFromMarkdown } from '../utils/frontmatter';
-
-// Automatically discover and bundle every image placed in src/assets/images/
-const localImageModules = import.meta.glob<string>(
-  '../assets/images/*.{jpg,jpeg,png,webp,avif,svg}',
-  { eager: true, import: 'default' }
-);
-
-const imageByFilename = new Map<string, string>();
-for (const [assetPath, resolvedUrl] of Object.entries(localImageModules)) {
-  const filename = assetPath.split('/').pop();
-  if (filename) {
-    imageByFilename.set(filename, resolvedUrl);
-  }
-}
-
-function resolveCoverAsset(keyOrPath: string): string | undefined {
-  // 1. Built-in editorial asset key (e.g., coverImage: distributedSystems)
-  if (Object.prototype.hasOwnProperty.call(EDITORIAL_ASSETS, keyOrPath)) {
-    return EDITORIAL_ASSETS[keyOrPath as keyof typeof EDITORIAL_ASSETS];
-  }
-
-  // 2. Direct filename or path referencing src/assets/images/
-  const filename = keyOrPath.split('/').pop();
-  if (filename && imageByFilename.has(filename)) {
-    return imageByFilename.get(filename);
-  }
-
-  return undefined;
-}
+import { resolveContentImage } from './contentImages';
 
 // Automatically load every Markdown file from its dedicated content folder.
 // Add a new .md file in content/articles/, content/tutorials/, or content/news/
@@ -55,7 +26,7 @@ const newsFiles = import.meta.glob<string>('../../content/news/*.md', {
 function loadCollection(files: Record<string, string>, kind: PostKind): Post[] {
   const items: Post[] = [];
   for (const [filePath, rawMarkdown] of Object.entries(files)) {
-    const post = buildPostFromMarkdown(filePath, rawMarkdown, kind, resolveCoverAsset);
+    const post = buildPostFromMarkdown(filePath, rawMarkdown, kind, resolveContentImage);
     if (post) {
       items.push(post);
     }

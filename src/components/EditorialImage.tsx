@@ -8,6 +8,7 @@ interface EditorialImageProps {
   gradientClass?: string;
   className?: string;
   imgClassName?: string;
+  fit?: 'cover' | 'contain';
 }
 
 export function EditorialImage({
@@ -16,7 +17,8 @@ export function EditorialImage({
   title,
   gradientClass = 'from-slate-800 via-slate-900 to-zinc-950',
   className = '',
-  imgClassName = ''
+  imgClassName = '',
+  fit = 'cover'
 }: EditorialImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -52,7 +54,11 @@ export function EditorialImage({
         alt={alt}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className={`h-full w-full object-cover ${imgClassName}`}
+        className={
+          fit === 'contain'
+            ? `mx-auto max-h-[560px] w-full object-contain ${imgClassName}`
+            : `h-full w-full object-cover ${imgClassName}`
+        }
       />
     </div>
   );

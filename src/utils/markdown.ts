@@ -3,6 +3,8 @@ export type CalloutVariant = 'note' | 'tip' | 'warning';
 export type MarkdownBlock =
   | { type: 'heading'; level: 1 | 2 | 3 | 4; text: string; id: string }
   | { type: 'paragraph'; text: string }
+  | { type: 'image'; alt: string; src: string }
+  | { type: 'hr' }
   | { type: 'code'; language: string; code: string }
   | { type: 'blockquote'; text: string }
   | { type: 'callout'; variant: CalloutVariant; text: string }
@@ -77,7 +79,26 @@ export function parseMarkdown(markdown: string): {
       continue;
     }
 
-    // 2. ATX Heading (# to ####)
+    // 2. Horizontal rule (--- or ***)
+    if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+      blocks.push({ type: 'hr' });
+      i++;
+      continue;
+    }
+
+    // 3. Standalone Markdown Image (![alt](src))
+    const imageMatch = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)$/);
+    if (imageMatch) {
+      blocks.push({
+        type: 'image',
+        alt: imageMatch[1].trim(),
+        src: imageMatch[2].trim()
+      });
+      i++;
+      continue;
+    }
+
+    // 4. ATX Heading (# to ####)
     const headingMatch = line.match(/^(#{1,4})\s+(.+)$/);
     if (headingMatch) {
       const level = headingMatch[1].length as 1 | 2 | 3 | 4;
@@ -91,7 +112,7 @@ export function parseMarkdown(markdown: string): {
       continue;
     }
 
-    // 3. Blockquote or Callout (> [!NOTE|TIP|WARNING])
+    // 5. Blockquote or Callout (> [!NOTE|TIP|WARNING])
     if (trimmed.startsWith('>')) {
       const quoteLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith('>')) {
@@ -116,7 +137,7 @@ export function parseMarkdown(markdown: string): {
       continue;
     }
 
-    // 4. Markdown Table (header + separator row)
+    // 6. Markdown Table (header + separator row)
     if (
       trimmed.startsWith('|') &&
       i + 1 < lines.length &&
@@ -149,7 +170,7 @@ export function parseMarkdown(markdown: string): {
       continue;
     }
 
-    // 5. Unordered or Ordered List
+    // 7. Unordered or Ordered List
     const isUnordered = /^[-*]\s+/.test(trimmed);
     const isOrdered = /^\d+\.\s+/.test(trimmed);
     if (isUnordered || isOrdered) {
@@ -167,7 +188,7 @@ export function parseMarkdown(markdown: string): {
       continue;
     }
 
-    // 6. Paragraph accumulation
+    // 8. Paragraph accumulation
     const paraLines: string[] = [];
     while (i < lines.length) {
       const current = lines[i];
@@ -176,6 +197,8 @@ export function parseMarkdown(markdown: string): {
         currentTrimmed === '' ||
         currentTrimmed.startsWith('```') ||
         currentTrimmed.startsWith('>') ||
+        /^(-{3,}|\*{3,}|_{3,})$/.test(currentTrimmed) ||
+        /^!\[[^\]]*\]\([^)\s]+(?:\s+"[^"]*")?\)$/.test(currentTrimmed) ||
         /^#{1,4}\s+/.test(current) ||
         /^[-*]\s+/.test(currentTrimmed) ||
         /^\d+\.\s+/.test(currentTrimmed) ||

@@ -2,7 +2,9 @@ import { Fragment, ReactNode } from 'react';
 import { AlertTriangle, Info, Lightbulb } from 'lucide-react';
 import { MarkdownBlock } from '../utils/markdown';
 import { isExternalHttpUrl, sanitizeHref } from '../utils/security';
+import { resolveContentImage } from '../data/contentImages';
 import { CodeBlock } from './CodeBlock';
+import { EditorialImage } from './EditorialImage';
 
 function renderInline(text: string): ReactNode[] {
   // Tokenize inline `code`, **bold**, *italic*, and [label](url) safely
@@ -80,6 +82,17 @@ export function MarkdownRenderer({ blocks }: MarkdownRendererProps) {
       {blocks.map((block, index) => {
         switch (block.type) {
           case 'heading': {
+            if (block.level === 1) {
+              return (
+                <h2
+                  key={index}
+                  id={block.id}
+                  className="mt-10 mb-4 scroll-mt-24 text-2xl font-bold tracking-tight text-[#0F172A] dark:text-slate-50 sm:text-3xl"
+                >
+                  {block.text}
+                </h2>
+              );
+            }
             if (block.level === 2) {
               return (
                 <h2
@@ -135,6 +148,36 @@ export function MarkdownRenderer({ blocks }: MarkdownRendererProps) {
               >
                 {renderInline(block.text)}
               </p>
+            );
+
+          case 'image': {
+            const resolvedSrc = resolveContentImage(block.src);
+            return (
+              <figure key={index} className="my-8">
+                <EditorialImage
+                  src={resolvedSrc}
+                  alt={block.alt || 'Article figure'}
+                  title={block.alt || undefined}
+                  fit="contain"
+                  className={`w-full rounded-xl border border-slate-200 dark:border-slate-800 ${
+                    resolvedSrc ? '' : 'aspect-video'
+                  }`}
+                />
+                {block.alt && (
+                  <figcaption className="mt-2.5 text-center text-xs text-slate-500 dark:text-slate-400">
+                    {block.alt}
+                  </figcaption>
+                )}
+              </figure>
+            );
+          }
+
+          case 'hr':
+            return (
+              <hr
+                key={index}
+                className="my-10 border-t border-slate-200 dark:border-slate-800"
+              />
             );
 
           case 'code':

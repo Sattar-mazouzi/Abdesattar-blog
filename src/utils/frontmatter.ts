@@ -7,13 +7,6 @@ import {
 } from '../types/content';
 import { sanitizeHref } from './security';
 
-const VALID_CATEGORIES = new Set<PostCategory>([
-  'Engineering',
-  'Tutorials',
-  'Deep Dives',
-  'Opinion'
-]);
-
 const VALID_DIFFICULTIES = new Set<TutorialDifficulty>([
   'Beginner',
   'Intermediate',
@@ -346,11 +339,8 @@ export function buildPostFromMarkdown(
       : content.split('\n\n')[0]?.replace(/[#>*_`]/g, '').trim().slice(0, 180) ?? '';
 
   const rawCategory =
-    typeof data.category === 'string' ? (data.category.trim() as PostCategory) : undefined;
-  const category: PostCategory =
-    rawCategory && VALID_CATEGORIES.has(rawCategory)
-      ? rawCategory
-      : DEFAULT_CATEGORIES[kind];
+    typeof data.category === 'string' ? data.category.trim() : '';
+  const category: PostCategory = rawCategory || DEFAULT_CATEGORIES[kind];
 
   const publishedAt = normalizeIsoDate(data.date ?? data.publishedAt, dateFromFile);
 

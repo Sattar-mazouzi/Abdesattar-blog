@@ -1,13 +1,21 @@
+import { useMemo } from 'react';
 import { ArrowUpRight, BookOpen, Download, Mail, Phone } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { EditorialImage } from '../components/EditorialImage';
+import { MarkdownRenderer } from '../components/MarkdownRenderer';
+import { parseMarkdown } from '../utils/markdown';
 import { isExternalHttpUrl, sanitizeHref } from '../utils/security';
 
 export function AboutPage() {
   useDocumentTitle(
     `About — ${PROFILE.name}`,
     `${PROFILE.name} — ${PROFILE.role}. PhD in Embedded Electronics specializing in HEV energy optimization, RTOS firmware, and Edge AI.`
+  );
+
+  const aboutBlocks = useMemo(
+    () => parseMarkdown(PROFILE.aboutMarkdown).blocks,
+    []
   );
 
   return (
@@ -86,13 +94,11 @@ export function AboutPage() {
             {PROFILE.role} · {PROFILE.location}
           </p>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#0F172A] dark:text-slate-50 sm:text-4xl text-balance">
-            Advancing sustainable energy through embedded intelligence and R&amp;D
+            {PROFILE.aboutHeadline}
           </h1>
 
-          <div className="mt-6 space-y-5 font-editorial text-[17.5px] leading-[1.78] text-slate-700 dark:text-slate-300">
-            {PROFILE.fullBio.map((paragraph, idx) => (
-              <p key={idx}>{paragraph}</p>
-            ))}
+          <div className="mt-6">
+            <MarkdownRenderer blocks={aboutBlocks} />
           </div>
 
           {/* Research Interests & Languages */}

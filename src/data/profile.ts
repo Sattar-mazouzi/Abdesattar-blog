@@ -1,27 +1,82 @@
 import { ProfileData } from '../types/content';
 import { EDITORIAL_ASSETS } from './assets';
+import { resolveAboutImage } from './contentImages';
+import { parseFrontmatter } from '../utils/frontmatter';
+import { sanitizeHref } from '../utils/security';
+
+const aboutModules = import.meta.glob<string>('../../content/about/about.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default'
+});
+
+const rawAboutMarkdown = Object.values(aboutModules)[0] ?? '';
+const parsedAbout = parseFrontmatter(rawAboutMarkdown);
+const aboutData = parsedAbout.data;
+
+function readString(key: string, fallback: string): string {
+  const val = aboutData[key];
+  return typeof val === 'string' && val.trim() ? val.trim() : fallback;
+}
+
+function readStringArray(key: string, fallback: string[]): string[] {
+  const val = aboutData[key];
+  if (Array.isArray(val) && val.length > 0) {
+    return val.map((item) => String(item).trim()).filter(Boolean);
+  }
+  return fallback;
+}
+
+const defaultBioParagraphs = [
+  'I am an Embedded Systems Engineer and researcher holding a PhD in Embedded Electronics (2021–2026), with a doctoral focus on energy optimization strategies for fuel-cell and parallel hybrid electric vehicles using Fuzzy Logic, Particle Swarm Optimization, and Genetic Algorithms.',
+  'My engineering work bridges theoretical optimal control and resource-constrained hardware: from modeling vehicle powertrains in MATLAB/Simulink, Stateflow, and Simscape and validating Energy Management Systems in real time on dSPACE SCALEXIO at the University of Sussex SVecLab facility, down to bare-metal C/C++, FreeRTOS, and Zephyr RTOS firmware on STM32, ESP32, and ARM Cortex-M targets.',
+  'This publication collects engineering essays, step-by-step embedded tutorials, and research dispatches designed to share practical, reproducible architectures across embedded intelligence, control systems, and sustainable mobility.'
+];
+
+const aboutMarkdown = parsedAbout.content || defaultBioParagraphs.join('\n\n');
+const cvPathCandidate = readString('cvPath', './assets/aistudio/CV_8ba876cf.pdf');
+const safeCvPath = sanitizeHref(cvPathCandidate) !== '#'
+  ? sanitizeHref(cvPathCandidate)
+  : './assets/aistudio/CV_8ba876cf.pdf';
 
 export const PROFILE: ProfileData = {
-  name: 'Abdesattar Mazouzi',
-  publicationName: 'Abdesattar Mazouzi',
-  role: 'Researcher & Embedded Systems Engineer · PhD',
-  location: 'Algeria & United Kingdom',
-  email: 'sattarmazouzi@outlook.com',
-  phone: '+213 798 676 463',
-  cvPath: './assets/aistudio/CV_8ba876cf.pdf',
-  portraitImage: EDITORIAL_ASSETS.authorPortrait,
-  heroImage: EDITORIAL_ASSETS.heroStudio,
-  tagline: 'Embedded intelligence, real-time control, and energy optimization.',
-  heroSummary:
-    'PhD in Embedded Electronics specializing in Energy Management Systems for hybrid electric vehicles, FreeRTOS and Zephyr firmware, mathematical optimization, and Edge AI.',
-  shortBio:
-    'I publish technical articles, hands-on embedded systems tutorials, and research notes on fuel-cell hybrid powertrain optimization, real-time RTOS firmware, and hardware-in-the-loop simulation.',
-  fullBio: [
-    'I am an Embedded Systems Engineer and researcher holding a PhD in Embedded Electronics (2021–2026), with a doctoral focus on energy optimization strategies for fuel-cell and parallel hybrid electric vehicles using Fuzzy Logic, Particle Swarm Optimization, and Genetic Algorithms.',
-    'My engineering work bridges theoretical optimal control and resource-constrained hardware: from modeling vehicle powertrains in MATLAB/Simulink, Stateflow, and Simscape and validating Energy Management Systems in real time on dSPACE SCALEXIO at the University of Sussex SVecLab facility, down to bare-metal C/C++, FreeRTOS, and Zephyr RTOS firmware on STM32, ESP32, and ARM Cortex-M targets.',
-    'This publication collects engineering essays, step-by-step embedded tutorials, and research dispatches designed to share practical, reproducible architectures across embedded intelligence, control systems, and sustainable mobility.'
-  ],
-  interests: [
+  name: readString('name', 'Abdesattar Mazouzi'),
+  publicationName: readString('publicationName', 'Abdesattar Mazouzi'),
+  role: readString('role', 'Researcher & Embedded Systems Engineer · PhD'),
+  location: readString('location', 'Algeria & United Kingdom'),
+  email: readString('email', 'sattarmazouzi@outlook.com'),
+  phone: readString('phone', '+213 798 676 463'),
+  cvPath: safeCvPath,
+  portraitImage: resolveAboutImage(
+    typeof aboutData.portraitImage === 'string' ? aboutData.portraitImage : undefined,
+    EDITORIAL_ASSETS.authorPortrait
+  ),
+  heroImage: resolveAboutImage(
+    typeof aboutData.heroImage === 'string' ? aboutData.heroImage : undefined,
+    EDITORIAL_ASSETS.heroStudio
+  ),
+  aboutHeadline: readString(
+    'aboutHeadline',
+    'Advancing sustainable energy through embedded intelligence and R&D'
+  ),
+  tagline: readString(
+    'tagline',
+    'Embedded intelligence, real-time control, and energy optimization.'
+  ),
+  heroSummary: readString(
+    'heroSummary',
+    'PhD in Embedded Electronics specializing in Energy Management Systems for hybrid electric vehicles, FreeRTOS and Zephyr firmware, mathematical optimization, and Edge AI.'
+  ),
+  shortBio: readString(
+    'shortBio',
+    'I publish technical articles, hands-on embedded systems tutorials, and research notes on fuel-cell hybrid powertrain optimization, real-time RTOS firmware, and hardware-in-the-loop simulation.'
+  ),
+  fullBio: aboutMarkdown
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean),
+  aboutMarkdown,
+  interests: readStringArray('interests', [
     'Embedded Systems',
     'Energy Management Systems (EMS)',
     'Internet of Things (IoT)',
@@ -30,12 +85,12 @@ export const PROFILE: ProfileData = {
     'Machine Learning (ML)',
     'Mathematical Optimization',
     'Research & Development (R&D)'
-  ],
-  languages: [
+  ]),
+  languages: readStringArray('languages', [
     'Arabic (Native)',
     'English (Advanced – B2 Certified)',
     'French (Beginner)'
-  ],
+  ]),
   expertise: [
     {
       title: 'Energy Management & Optimal Control',

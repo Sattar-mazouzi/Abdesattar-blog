@@ -4,7 +4,8 @@ export type PostCategory =
   | 'Engineering'
   | 'Tutorials'
   | 'Deep Dives'
-  | 'Opinion';
+  | 'Opinion'
+  | (string & {});
 
 export type TutorialDifficulty = 'Beginner' | 'Intermediate' | 'Advanced';
 
@@ -101,10 +102,12 @@ export interface ProfileData {
   cvPath: string;
   portraitImage: string;
   heroImage: string;
+  aboutHeadline: string;
   tagline: string;
   heroSummary: string;
   shortBio: string;
   fullBio: string[];
+  aboutMarkdown: string;
   interests: string[];
   languages: string[];
   expertise: ExpertiseArea[];

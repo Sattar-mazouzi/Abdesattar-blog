@@ -10,7 +10,7 @@ tags:
   - Control
 readingTime: "" # Optional — leave blank to auto-calculate from word count
 featured: false # Set true on one post to spotlight it on the Home page
-coverImage: distributedSystems # Built-in key, filename in src/assets/images/, or ./images/... in public/images/
+coverImage: distributedSystems # Filename in content/images/, built-in key, or ./images/... in public/images/
 coverCaption: "Fig. 1 — Optional caption displayed below the cover image."
 coverGradient: from-slate-900 via-slate-800 to-blue-950
 draft: true # Change to false when ready to publish

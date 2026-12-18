@@ -10,7 +10,7 @@ tags:
   - Embedded C
 readingTime: "" # Optional — auto-calculated if left empty
 featured: false
-coverImage: typescriptEngine # Built-in key, filename in src/assets/images/, or ./images/... in public/images/
+coverImage: typescriptEngine # Filename in content/images/, built-in key, or ./images/... in public/images/
 coverCaption: "Fig. 1 — Architecture overview of the tutorial project."
 coverGradient: from-slate-800 via-zinc-900 to-neutral-950
 difficulty: Intermediate # Options: Beginner | Intermediate | Advanced
