@@ -3,7 +3,7 @@ title: "What Actually Happens When You Power On a Microcontroller?"
 slug: power-on-microcontroller
 summary: "What Actually Happens When You Power On a Microcontroller."
 date: 2026-10-08
-category: Engineering # Options: Engineering | Deep Dives | Tutorials | Opinion
+category: Engineering
 tags:
   - Embedded Systems
   - EMS
