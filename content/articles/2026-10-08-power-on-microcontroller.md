@@ -19,8 +19,9 @@ draft: false # Change to false when ready to publish
 # What Actually Happens When You Power On a Microcontroller?
 
 You press the power switch. An LED blinks. Your code runs. It feels instant — but between "power applied" and "your first line of `main()` executing," a surprising amount happens. Understanding this sequence makes you a better embedded engineer: it explains why brown-outs cause weird bugs, why your clock configuration matters, and why that first millisecond of your firmware's life is invisible to you.
-
 Here's the full journey, step by step.
+
+![](../images/power-on_mcu.png)
 
 ## 1. Power Stabilization
 
