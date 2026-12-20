@@ -10,7 +10,7 @@ tags:
 
 readingTime: "8 min read" 
 featured: false # 
-coverImage: distributedSystems # Built-in key, filename in src/assets/images/, or ./images/... in public/images/
+coverImage: ../images/power-on_mcu.png
 coverCaption: "Fig. 1 — Optional caption displayed below the cover image."
 coverGradient: from-slate-900 via-slate-800 to-blue-950
 draft: false # Change to false when ready to publish
@@ -21,7 +21,6 @@ draft: false # Change to false when ready to publish
 You press the power switch. An LED blinks. Your code runs. It feels instant — but between "power applied" and "your first line of `main()` executing," a surprising amount happens. Understanding this sequence makes you a better embedded engineer: it explains why brown-outs cause weird bugs, why your clock configuration matters, and why that first millisecond of your firmware's life is invisible to you.
 Here's the full journey, step by step.
 
-![](../images/power-on_mcu.png)
 
 ## 1. Power Stabilization
 
