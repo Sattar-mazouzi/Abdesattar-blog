@@ -1,38 +1,35 @@
 ---
-title: "Your Tutorial Title"
-slug: your-tutorial-slug
-summary: "A short description of what readers will build and learn in this guide."
+title: "Design a Custom ESP32 PCB (ESP32-DevKitC V4 schematic)"
+slug: esp32devkit-custom-pcb
+summary: "the goal of this article is to study and analyse the ESP32-DevKitC V4 schematic and redesign the pcb around a specific project."
 date: 2026-12-18
 category: Tutorials # Options: Tutorials | Engineering | Deep Dives | Opinion
 tags:
-  - Zephyr RTOS
-  - STM32
-  - Embedded C
+  - esp32
+  - PCB
+  - dev board
 readingTime: "" # Optional — auto-calculated if left empty
 featured: false
-coverImage: typescriptEngine # Filename in content/images/, built-in key, or ./images/... in public/images/
-coverCaption: "Fig. 1 — Architecture overview of the tutorial project."
-coverGradient: from-slate-800 via-zinc-900 to-neutral-950
+coverImage: ../images/esp32_devkitc.jpg # Filename in content/images/, built-in key, or ./images/... in public/images/
+coverCaption: 
+coverGradient: 
 difficulty: Intermediate # Options: Beginner | Intermediate | Advanced
 stack:
-  - C
-  - Zephyr RTOS
-  - STM32
+  - PCB
+  - Hardware Design
 series: # Optional — remove if standalone
-  name: Embedded RTOS Systems
-  part: 2
-  total: 3
-draft: true # Change to false when ready to publish
+  name: PCB Design Examples
+  part: 1
+  total: 5
+draft: false # Change to false when ready to publish
 ---
 
-Brief introduction explaining the goal, prerequisites, and hardware/software setup.
-
+the goal of this article is to study and analyse the ESP32-DevKitC V4 schematic and redesign the pcb around a specific project.
 
 # **Complete engineering analysis: ESP32-DevKitC V4 schematic**
 
-Our objective is not simply to identify the components on the ESP32 DevKitC V4. It is to understand the electrical design decisions behind every circuit, how the blocks interact, and how to reproduce or improve the design in a custom PCB.
-
-Since you have an electronics engineering background, I'll approach this as a hardware-design lesson, covering circuit theory, component selection, signal integrity, power integrity, and PCB implementation.
+The objective of this article is not simply to identify the components on the ESP32 DevKitC V4. It is to understand the electrical design decisions behind every circuit, how the blocks interact, and how to reproduce or improve the design in a custom PCB.
+We will approach this as a hardware-design lesson, covering circuit theory, component selection, signal integrity, power integrity, and PCB implementation.
 
 We'll treat the DevKitC V4 as a reference design and work from the USB connector all the way to the ESP32 module and its GPIO interface. 
 
