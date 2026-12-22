@@ -11,7 +11,7 @@ tags:
 readingTime: "8 min read" 
 featured: false # 
 coverImage: ../images/power-on_mcu.png
-coverCaption: "Fig. 1 — Optional caption displayed below the cover image."
+coverCaption: 
 coverGradient: from-slate-900 via-slate-800 to-blue-950
 draft: false # Change to false when ready to publish
 ---
