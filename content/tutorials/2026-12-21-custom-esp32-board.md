@@ -26,14 +26,14 @@ draft: false # Change to false when ready to publish
 
 the goal of this article is to study and analyse the ESP32-DevKitC V4 schematic and redesign the pcb around a specific project.
 
-# **Complete engineering analysis: ESP32-DevKitC V4 schematic**
+# Complete engineering analysis: ESP32-DevKitC V4 schematic
 
 The objective of this article is not simply to identify the components on the ESP32 DevKitC V4. It is to understand the electrical design decisions behind every circuit, how the blocks interact, and how to reproduce or improve the design in a custom PCB.
 We will approach this as a hardware-design lesson, covering circuit theory, component selection, signal integrity, power integrity, and PCB implementation.
 
 We'll treat the DevKitC V4 as a reference design and work from the USB connector all the way to the ESP32 module and its GPIO interface. 
 
-## **1. Understanding the board architecture**
+## 1. Understanding the board architecture
 
 First, divide the board into functional blocks. This is the most important step when reading a complex schematic.
 
@@ -51,7 +51,7 @@ We will follow the official schematic diagram of the __esp32 devkitC v4__ from t
 
 ![](../images/esp32_devkitcv4_sch.png)
 
-## **2. How we will analyze each schematic symbol**
+## 2. How we will analyze each schematic symbol
 
 For every component, we'll examine:
 
@@ -70,14 +70,14 @@ We'll also distinguish between:
 - Components that improve reliability.
 - Components that are optional conveniences.
 
-## **3. Reading the schematic: symbols, nets and connections**
+## 3. Reading the schematic: symbols, nets and connections
 
 Before examining individual circuits, let's establish how to read the drawing correctly.
 
 The [PDF](https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_sch.pdf) is a single-page schematic divided into six named regions. It is revision V4, dated February 25, 2020.&#x20;
 
 
-### **3.1 Basic schematic symbols**
+### 3.1 Basic schematic symbols
 
 ![Electronic symboles](../images/electronic_symboles.jpg)
 
@@ -98,7 +98,7 @@ The [PDF](https://dl.espressif.com/dl/schematics/esp32_devkitc_v4_sch.pdf) is a 
 
 For example, every point labelled `VDD33` belongs to the same electrical net unless the schematic explicitly separates it.
 
-### **3.2 Important net names in this design**
+### 3.2 Important net names in this design
 
 | Net      | Meaning                          |
 | -------- | -------------------------------- |
@@ -115,7 +115,7 @@ For example, every point labelled `VDD33` belongs to the same electrical net unl
 
 One subtle but important point: `VBUS`, `EXT_5V`, and `VDD33` are not interchangeable. Their separation is fundamental to understanding the board's power architecture.
 
-# **4. Power supply subsystem**
+# 4. Power supply subsystem
 
 __Schematic block 1__
 
@@ -135,7 +135,7 @@ The schematic uses:
 
 Let's examine the circuit from the input to the output.
 
-## **4.1 Understanding the AMS1117-3.3**
+## 4.1 Understanding the AMS1117-3.3
 
 ![LDO 3.3V 1Amp LM1117 Voltage Regulator SOT223 – Mirai Multi Solution](../images/AMS1117-3.3.jpg) 
 *Three-terminal low-dropout linear regulator Fixed output: 3.3 V*
@@ -158,7 +158,7 @@ The three principal terminals are:
 
 The exposed tab is electrically connected to VOUT on the common SOT-223 version.
 
-### **How does a linear regulator work?**
+### How does a linear regulator work?
 
 A linear regulator uses an internal pass transistor operating in its linear region.
 
@@ -188,7 +188,7 @@ $$ \boxed{P_D=0.51 W} $$
 
 That is a significant amount of heat for a small SOT-223 package, especially if the PCB has insufficient copper area.
 
-### **Why does this matter for your custom PCB?**
+### Why does this matter for your custom PCB?
 
 The ESP32's current consumption changes significantly during wireless transmission. The regulator must support the transient load without allowing the 3.3 V rail to collapse.
 
@@ -205,7 +205,7 @@ You must also consider:
 
 **Engineering note:** The AMS1117 is a simple reference implementation, not necessarily the best regulator choice for a new ESP32 design. A modern regulator with adequate transient response and thermal performance may be a better solution.
 
-## **4.2 Capacitor C1 — input capacitor**
+## 4.2 Capacitor C1 — input capacitor
 
 ![Kemet T491C226K010ZT Tantal-Kondensator SMD  22 µF 10 V/DC 10 % (L x B x H) 6 x 3.2 x 2.5 mm 1 St.](../images/22uf_capacitor.jpg)
 
@@ -230,7 +230,7 @@ As frequency increases, capacitive impedance decreases.
 
 This is why capacitors are useful for bypassing AC disturbances while allowing DC voltage to remain present.
 
-## **4.3 Capacitor C3 — output capacitor**
+## 4.3 Capacitor C3 — output capacitor
 
 **C3 = 22 µF / 10 V**
 
@@ -246,7 +246,7 @@ An important distinction:
 
 Always check the exact regulator manufacturer's datasheet. Different AMS1117-compatible devices can have different stability requirements, particularly regarding capacitor ESR.
 
-## **4.4 LED D1 and resistor R2**
+## 4.4 LED D1 and resistor R2
 
 ![Kingbright2.5 V Red LED 2012 (0805)](../images/led_smd.jpg)
 
@@ -271,7 +271,7 @@ Notice that this LED is associated with the 5 V input rail, not the ESP32 firmwa
 
 **Custom-board decision:** You can keep it, change its resistor value, or remove it to reduce power consumption.
 
-# **5. USB input and protection circuit**
+# 5. USB input and protection circuit
 
 Schematic block 2
 
@@ -284,7 +284,7 @@ It has two independent functions:
 
 These functions share the same connector but use different electrical paths.
 
-## **5.1 J1 — Micro-USB connector**
+## 5.1 J1 — Micro-USB connector
 
 ![Connections on a Micro USB Port Connector | FoneJackerNI](../images/usb_microb.jpg)
 
@@ -324,7 +324,7 @@ For your PCB:
 - Avoid routing switching-regulator nodes close to these traces.
 - Follow the connector and USB transceiver layout recommendations.
 
-## **5.2 D3 — BAT760-7 Schottky diode**
+## 5.2 D3 — BAT760-7 Schottky diode
 
 ![BAT760.115 - Diodo, Schottky, 20V, 1A, SOD-323](../images/Schottky_diod.jpg)
 
@@ -352,7 +352,7 @@ $$ V_{EXT5V}=5-0.3=4.7V $$
 
 The actual voltage must be calculated using the diode's datasheet.
 
-### **Why is D3 necessary?**
+### Why is D3 necessary?
 
 It provides isolation between the USB supply and the board's external 5 V rail.
 
@@ -362,7 +362,7 @@ However, it is not a complete power-management or USB-compliance solution.
 
 **For your custom PCB:** If you intend to support both USB and external power simultaneously, design a proper power-selection or power-path circuit. Do not assume a single Schottky diode solves every possible power-source conflict.
 
-## **5.3 D4, D5 and D6 — ESD protection**
+## 5.3 D4, D5 and D6 — ESD protection
 
 ![PCB Surge Protection: Designing Your PCB for Transient Voltage Suppression](../images/ESD_ESP32_SCH.png)
 
@@ -388,7 +388,7 @@ For USB data lines, select protection devices with sufficiently low capacitance 
 
 **PCB placement rule:** Put the ESD protection close to the USB connector. The discharge path to ground should be short and low impedance.
 
-# **6. USB-to-UART communication: CP2102N**
+# 6. USB-to-UART communication: CP2102N
 
 Schematic block 3
 
@@ -408,7 +408,7 @@ USB and UART are different communication protocols, so a bridge is necessary.
 
 The CP2102N performs this conversion.
 
-## **6.1 Understanding the communication path**
+## 6.1 Understanding the communication path
 
 
 ```mermaid
@@ -450,7 +450,7 @@ USB uses a host-controlled communication architecture with packet framing, enume
 
 The CP2102N implements the USB device interface and presents a virtual COM port to your computer through its driver.
 
-## **6.2 Understanding the CP2102N pins**
+## 6.2 Understanding the CP2102N pins
 ![CP2102N PIN](../images/cp2102P_sch.png)
 
 The schematic uses the GQFN28 package.
@@ -478,7 +478,7 @@ Some important pins:
 
 The remaining pins are mostly NC or suspend-related signals in this particular implementation.
 
-### **6.3 CP2102N power supply**
+### 6.3 CP2102N power supply
 
 An interesting detail is that the CP2102N has its own internal voltage regulator.
 
@@ -507,7 +507,7 @@ _for more read:_ [CP2102N datasheet](https://www.google.com/s2/favicons?domain=h
 
 
 
-## **6.4 R17 and R18 — zero-ohm resistors**
+## 6.4 R17 and R18 — zero-ohm resistors
 
 ![smd resistor](../images/sm_resistor.jpg)
 
@@ -538,7 +538,7 @@ Why not connect TX to TX?
 
 Because both would be transmitting, and neither would be receiving the other device's data.
 
-### **Why use 0 Ω resistors instead of direct connections?**
+### Why use 0 Ω resistors instead of direct connections?
 
 They provide:
 
@@ -549,7 +549,7 @@ They provide:
 
 For a custom PCB, these are useful design practices.
 
-# **7. Automatic programming circuit**
+# 7. Automatic programming circuit
 
 This is one of the most interesting parts of the schematic.
 
@@ -570,7 +570,7 @@ The CP2102N provides two modem-control signals:
 
 The board uses two NPN transistors to control the ESP32's EN and IO0 signals automatically.
 
-## **7.1 Understanding the two transistors**
+## 7.1 Understanding the two transistors
 
 ![SS8050Transistor NPN](../images/transistors.jpg)
 
@@ -599,7 +599,7 @@ The base resistors R21 and R22 are 10 kΩ.
 
 They limit the base current and establish the transistor drive conditions.
 
-## **7.2 Why do we need automatic reset?**
+## 7.2 Why do we need automatic reset?
 
 Without this circuit, programming would require manual intervention.
 
@@ -632,7 +632,7 @@ For a new design, reproduce the actual transistor topology and verify its truth 
 
 **A useful engineering exercise:** Trace the collector, base and emitter of Q1 and Q2 individually on the PDF. Do not rely on the visual proximity of the symbols; follow their actual nets.
 
-# **8. ESP32-WROOM-32 module**
+# 8. ESP32-WROOM-32 module
 
 __Main processing subsystem__
 
@@ -658,7 +658,7 @@ This significantly reduces the complexity of your custom PCB.
 
 You do not need to design the complete RF front end when using the module.
 
-## **8.1 D2 and U3: an important schematic detail**
+## 8.1 D2 and U3: an important schematic detail
 
 Look carefully at the upper-right block.
 
@@ -673,7 +673,7 @@ It is an alternative module footprint, not a second processor operating alongsid
 
 This distinction is important when recreating the schematic.
 
-## **8.2 Power connections**
+## 8.2 Power connections
 
 The ESP-WROOM-32 has a 3.3 V supply connection.
 
@@ -713,7 +713,7 @@ Together, they help stabilize the supply.
 
 For your custom PCB, place the capacitors close to the module's supply connection and provide a short return path to ground.
 
-## **8.3 Pin-by-pin understanding**
+## 8.3 Pin-by-pin understanding
 
 The module has 38 functional perimeter pins plus its exposed ground pad.
 
@@ -775,15 +775,9 @@ Here is the pin assignment from this particular schematic.
 
 The `SD0`, `SD1`, `SD2`, `SD3`, `CMD`, and `CLK` pins are associated with the module's SPI flash interface. Do not use these as ordinary GPIOs.
 
-The ESP32's flash interface is essential to its normal operation.&#x20;
+The ESP32's flash interface is essential to its normal operation.
 
-[image](https://www.google.com/s2/favicons?domain=https://docs.espressif.com\&sz=32)
-
-— ESP-IDF Programming Guide v4.1.3 documentation+1
-
-
-
-## **8.4 Understanding GPIO limitations**
+## 8.4 Understanding GPIO limitations
 
 A very common mistake when designing a custom ESP32 board is assuming every GPIO has identical functionality.
 
@@ -807,7 +801,7 @@ They are input-only pins.
 
 GPIO36 and GPIO39, exposed as `SENSOR_VP` and `SENSOR_VN`, are also input-only.
 
-### **Boot-strapping pins**
+### Boot-strapping pins
 
 The ESP32 samples certain GPIO states during reset.
 
@@ -832,7 +826,7 @@ The boot configuration is described in the ESP32 datasheet:
 
 
 
-# **9. EN and reset circuit**
+# 9. EN and reset circuit
 
 This circuit is small, but it is essential.
 
@@ -849,7 +843,7 @@ In the schematic:
 | SW2       | Pushbutton | EN to GND   |
 | C14       | 100 nF     | EN to GND   |
 
-## **9.1 What is EN?**
+## 9.1 What is EN?
 
 EN is also known as `CHIP_PU`.
 
@@ -860,7 +854,7 @@ It controls whether the ESP32 is enabled.
 
 The EN pin must not be left floating.
 
-### **R11 — pull-up resistor**
+### R11 — pull-up resistor
 
 R11 connects EN to 3.3 V through 10 kΩ.
 
@@ -872,7 +866,7 @@ Because we need to be able to pull it low using the reset button and automatic p
 
 The resistor establishes the default state while allowing other circuits to control the signal.
 
-### **C9 and C14 — capacitors on EN**
+### C9 and C14 — capacitors on EN
 
 These capacitors are connected between EN and ground.
 
@@ -894,7 +888,7 @@ The purpose is to make the enable signal less susceptible to brief disturbances 
 
 **Design recommendation:** Follow Espressif's recommended EN circuit and reset timing rather than choosing the capacitor solely from an RC calculation.
 
-# **10. Boot button and reset button**
+# 10. Boot button and reset button
 
 Schematic block 5
 
@@ -906,7 +900,7 @@ Schematic block 5
 
 The two buttons have different functions.
 
-## **10.1 SW1 — BOOT**
+## 10.1 SW1 — BOOT
 
 SW1 connects IO0 to ground when pressed.
 
@@ -921,7 +915,7 @@ It provides filtering, but GPIO0 is a strapping pin, so its reset-time waveform 
 Espressif specifically recommends a pull-up on GPIO0 and warns against adding excessive capacitance to this pin.
 
 
-## **10.2 SW2 — RESET**
+## 10.2 SW2 — RESET
 
 SW2 connects EN to GND.
 
@@ -931,7 +925,7 @@ When released, R11 pulls EN high again and the ESP32 restarts.
 
 C14 = 100 nF is also connected between EN and GND.
 
-### **How manual programming works**
+### How manual programming works
 
 | Action                           | GPIO0 | EN   | Result                                       |
 | -------------------------------- | ----- | ---- | -------------------------------------------- |
@@ -943,7 +937,7 @@ C14 = 100 nF is also connected between EN and GND.
 
 The important detail is that GPIO0 must be LOW when the chip samples its boot configuration during reset.
 
-# **11. GPIO connectors: J2 and J3**
+# 11. GPIO connectors: J2 and J3
 
 __Schematic block 6__
 
@@ -957,7 +951,7 @@ They simply expose the module's signals so you can connect sensors, actuators, c
 
 They do not implement additional functionality themselves.
 
-## **11.1 J2 pin assignment**
+## 11.1 J2 pin assignment
 
 | Pin | Signal    | Pin | Signal |
 | --- | --------- | --- | ------ |
@@ -972,7 +966,7 @@ They do not implement additional functionality themselves.
 | 9   | IO25      | 19  | EXT_5V |
 | 10  | IO26      |     |        |
 
-## **11.2 J3 pin assignment**
+## 11.2 J3 pin assignment
 
 | Pin | Signal | Pin | Signal |
 | --- | ------ | --- | ------ |
@@ -989,7 +983,7 @@ They do not implement additional functionality themselves.
 
 **Important:** The SD signals exposed on these connectors are not spare GPIOs. They are associated with the module's flash interface and should not be used for ordinary peripherals.
 
-## **11.3 Why expose 3.3 V and 5 V?**
+## 11.3 Why expose 3.3 V and 5 V?
 
 J2 provides two useful power connections:
 
@@ -1002,11 +996,11 @@ The 5 V pin provides access to the board's 5 V rail.
 
 Neither pin should be assumed to be a high-current power output without checking the complete power budget.
 
-# **12. Understanding the complete power architecture**
+# 12. Understanding the complete power architecture
 
 Now let's put the power circuits together.
 
-## **ESP32 DevKitC power architecture**
+## ESP32 DevKitC power architecture
 
 ![esp32devkitc_power](../images/esp_32devkitc_power.png)
 
@@ -1022,7 +1016,7 @@ These should be treated as mutually exclusive power-input methods unless you add
 
 
 
-# **13. Designing your own ESP32 board**
+# 13. Designing your own ESP32 board
 
 Now we move from understanding the reference design to making engineering decisions.
 
@@ -1030,7 +1024,7 @@ You do not necessarily need to reproduce the DevKitC exactly.
 
 In fact, a custom board should be designed around the requirements of your application.
 
-## **13.1 Recommended architecture**
+## 13.1 Recommended architecture
 
 If you are using the ESP-WROOM-32 module, I would divide your custom PCB into these blocks:
 
@@ -1051,7 +1045,7 @@ If you are using the ESP-WROOM-32 module, I would divide your custom PCB into th
 | GPIO headers       | Application-dependent | Expose only required pins                               |
 | Boot/reset buttons | Optional but useful   | Helpful during development                              |
 
-## **13.2 Choosing a 3.3 V regulator**
+## 13.2 Choosing a 3.3 V regulator
 
 This is probably the most important component-selection decision.
 
@@ -1082,7 +1076,7 @@ For a USB-powered board with a 5 V input and a 3.3 V output, a suitable LDO can 
 
 For a battery-powered application, a buck or buck-boost converter may be more appropriate depending on the battery voltage range.
 
-## **13.3 PCB layout considerations**
+## 13.3 PCB layout considerations
 
 A good schematic does not automatically produce a good PCB.
 
@@ -1134,7 +1128,7 @@ For an LDO:
 - Calculate the maximum expected power dissipation.
 - Verify junction temperature under worst-case ambient conditions.
 
-# **14. Technical references you should study**
+# 14. Technical references you should study
 
 These are the documents I would use as the primary engineering references:
 
